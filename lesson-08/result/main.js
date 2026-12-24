@@ -79,6 +79,11 @@ const shader = device.createShaderModule({
         return vec4f(vec3f(0.91, 0.71, 0.41) * light, 1);
       }
 
+      if (kind == 3u) {
+        let water = vec3f(0.28, 0.73, 0.81);
+        return vec4f(water * light, 1);
+      }
+
       let depth = pixel.y / 540.0;
       let top = vec3f(0.06, 0.10, 0.18);
       let bottom = vec3f(0.35, 0.50, 0.55);
@@ -177,7 +182,7 @@ function tool(label, action) {
 }
 
 let material = 1;
-const names = ["Ластик", "Камень", "Песок"];
+const names = ["Ластик", "Камень", "Песок", "Вода"];
 const brushes = names.map((name, id) => {
   return tool(name, () => choose(id));
 });
@@ -330,8 +335,12 @@ const blockCode = bindings + `
   const W = ${W}u;
   const H = ${H}u;
 
+  fn flows(m: u32) -> bool {
+    return m == 3u;
+  }
+
   fn falls(m: u32) -> bool {
-    return m == 2u;
+    return m == 2u || flows(m);
   }
 
   fn slide(tile: vec4u) -> vec4u {
@@ -351,6 +360,13 @@ const blockCode = bindings + `
     }
     if (falls(p.y) && p.z == 0u) {
       p.z = p.y;
+      p.y = 0u;
+    }
+    if (flows(p.x) && p.y == 0u) {
+      p.y = p.x;
+      p.x = 0u;
+    } else if (flows(p.y) && p.x == 0u) {
+      p.x = p.y;
       p.y = 0u;
     }
     return p;
