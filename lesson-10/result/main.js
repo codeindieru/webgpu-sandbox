@@ -542,3 +542,114 @@ function buildMine() {
   }
 }
 
+const labControls = [...tools.children];
+const modePicker = document.createElement("select");
+modePicker.setAttribute("aria-label", "Выбрать режим");
+modePicker.add(new Option("Песочница", "0"));
+modePicker.add(new Option("Испытание", "1"));
+modePicker.value = "1";
+tools.prepend(modePicker);
+const startRound = tool("Старт", () => {
+  playing = true;
+  alarm = true;
+  startRound.disabled = true;
+  lastTime = performance.now();
+  elapsed = 0;
+  clock();
+  draw();
+});
+const retry = tool("Заново", prepare);
+modePicker.onchange = prepare;
+
+function prepare() {
+  generation++;
+  playing = false;
+  finished = false;
+  const lab = modePicker.value === "0";
+  for (const item of labControls) item.hidden = !lab;
+  startRound.hidden = retry.hidden = lab;
+  startRound.disabled = false;
+  button.hidden = !lab;
+  alarm = false;
+  if (lab) {
+    running = true;
+    pause.textContent = "Пауза";
+    status.textContent = "Песочница";
+    reset();
+    return;
+  }
+  running = false;
+  tick = 0;
+  buildMine();
+  device.queue.writeBuffer(other, 0, cells);
+  upload();
+  status.textContent = "Закрой шахту камнем и нажми «Старт»";
+}
+
+// Своя кисть испытания. Рисуем только до старта.
+let lastPoint;
+function build(event) {
+  if (modePicker.value === "0") return;
+  event.stopImmediatePropagation();
+  if (playing || finished || !(event.buttons & 1)) return;
+  if (!event.isPrimary) return;
+  if (event.type === "pointermove"
+      && !canvas.hasPointerCapture(event.pointerId)) return;
+  if (event.type === "pointerdown") {
+    lastPoint = null;
+    canvas.setPointerCapture(event.pointerId);
+  }
+  const r = canvas.getBoundingClientRect();
+  const x = Math.floor((event.clientX - r.left) * W / r.width);
+  const y = Math.floor((event.clientY - r.top) * H / r.height);
+  const [a, b] = lastPoint || [x, y];
+  const n = Math.max(1, Math.abs(x - a), Math.abs(y - b));
+  for (let i = 1; i <= n; i++) {
+    place(Math.round(a + (x - a) * i / n),
+          Math.round(b + (y - b) * i / n));
+  }
+  lastPoint = [x, y];
+  upload();
+}
+canvas.addEventListener("pointerdown", build, true);
+canvas.addEventListener("pointermove", build, true);
+
+function place(x, y) {
+  if (x < 0 || x >= W || y < 25 || y >= 55) return;
+  const index = y * W + x;
+  if (cells[index] === 0) cells[index] = 1;
+}
+
+function clock() {
+  const seconds = Math.ceil((LIMIT - tick) * STEP_MS / 1000);
+  status.textContent = "До эвакуации " + seconds + " с";
+}
+
+let elapsed = 0;
+let lastTime = performance.now();
+async function frame(now) {
+  if (playing) {
+    elapsed += Math.max(0, Math.min(200, now - lastTime));
+    lastTime = now;
+    while (elapsed >= STEP_MS) {
+      elapsed -= STEP_MS;
+      const id = generation;
+      stepGPU();
+      const lost = await touched();
+      if (generation !== id) break;
+      clock();
+      if (lost || tick >= LIMIT) {
+        playing = false;
+        finished = true;
+        alarm = lost;
+        status.textContent = lost ? "Лава у робота" : "Робот спасён!";
+        break;
+      }
+    }
+    if (modePicker.value !== "0") draw();
+  }
+  requestAnimationFrame(frame);
+}
+
+prepare();
+requestAnimationFrame(frame);
