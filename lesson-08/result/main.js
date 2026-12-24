@@ -23,18 +23,12 @@ const H = 90;
 const cells = new Uint32Array(W * H);
 
 function seed() {
-  for (let x = 56; x <= 103; x++) {
-    cells[49 * W + x] = 1;
-    cells[50 * W + x] = 1;
+  for (let x = 56; x <= 104; x++) cells[54 * W + x] = 1;
+  for (let y = 32; y < 54; y++) {
+    for (const x of [56, 80, 104]) cells[y * W + x] = 1;
   }
-  for (let y = 41; y < 49; y++) {
-    cells[y * W + 56] = 1;
-    cells[y * W + 103] = 1;
-  }
-  for (let y = 15; y < 25; y++) {
-    for (let x = 75; x < 85; x++) {
-      cells[y * W + x] = 2;
-    }
+  for (let y = 36; y < 54; y++) {
+    for (let x = 57; x < 80; x++) cells[y * W + x] = 3;
   }
 }
 
@@ -431,13 +425,19 @@ const once = tool("Шаг", () => {
   step();
 });
 
-async function countSand() {
-  const snapshot = await readGrid(grid);
-  const count = snapshot.filter(m => m === 2).length;
-  status.textContent = "Песчинок: " + count;
+function openLabGate() {
+  reset();
+  const saved = material;
+  material = 0;
+  dot(80, 52);
+  material = saved;
+  running = true;
+  pause.textContent = "Пауза";
+  draw();
 }
 
-tool("Сосчитать", countSand);
+const labGate = tool("Открыть", openLabGate);
+
 setInterval(() => {
   if (running) step();
 }, 40);
