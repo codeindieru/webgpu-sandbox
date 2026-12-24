@@ -11,3 +11,8 @@ if (!navigator.gpu) stop("WebGPU недоступен");
 
 const adapter = await navigator.gpu.requestAdapter();
 if (!adapter) stop("Адаптер не найден");
+
+const device = await adapter.requestDevice();
+const context = canvas.getContext("webgpu");
+const format = navigator.gpu.getPreferredCanvasFormat();
+context.configure({ device, format });
