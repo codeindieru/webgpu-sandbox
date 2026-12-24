@@ -415,6 +415,13 @@ const once = tool("Шаг", () => {
   step();
 });
 
+async function countSand() {
+  const snapshot = await readGrid(grid);
+  const count = snapshot.filter(m => m === 2).length;
+  status.textContent = "Песчинок: " + count;
+}
+
+tool("Сосчитать", countSand);
 setInterval(() => {
   if (running) step();
 }, 40);
