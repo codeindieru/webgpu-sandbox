@@ -68,6 +68,8 @@ function paint(color) {
       storeOp: "store"
     }]
   });
+  pass.setPipeline(pipeline);
+  pass.draw(3);
   pass.end();
   device.queue.submit([encoder.finish()]);
 }
