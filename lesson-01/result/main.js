@@ -31,3 +31,6 @@ function paint(color) {
   pass.end();
   device.queue.submit([encoder.finish()]);
 }
+
+const blue = [0.015, 0.18, 0.85, 1];
+const orange = [1, 0.16, 0.015, 1];
