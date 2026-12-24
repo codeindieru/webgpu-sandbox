@@ -589,26 +589,41 @@ const labControls = [...tools.children];
 const modePicker = document.createElement("select");
 modePicker.setAttribute("aria-label", "Выбрать режим");
 modePicker.add(new Option("Песочница", "0"));
-modePicker.add(new Option("Испытание", "1"));
+for (let n = 1; n <= 3; n++) {
+  modePicker.add(new Option("Уровень " + n, n));
+}
 modePicker.value = "1";
 tools.prepend(modePicker);
 const startRound = tool("Старт", () => {
   playing = true;
   alarm = true;
   startRound.disabled = true;
+  gate.disabled = true;
   lastTime = performance.now();
   elapsed = 0;
   clock();
   draw();
 });
 const retry = tool("Заново", prepare);
+const gate = tool("Открыть затвор", openGate);
+const stock = document.createElement("span");
+tools.append(stock);
+function showStock() {
+  stock.textContent = "Камень " + stones + "/" + budgets[level];
+}
 modePicker.onchange = prepare;
 
 function prepare() {
   generation++;
   playing = false;
   finished = false;
-  const lab = modePicker.value === "0";
+  level = Number(modePicker.value);
+  const lab = level === 0;
+  stones = budgets[level];
+  gate.hidden = level < 2;
+  gate.disabled = false;
+  stock.hidden = stones === 0;
+  showStock();
   for (const item of labControls) item.hidden = !lab;
   startRound.hidden = retry.hidden = lab;
   startRound.disabled = false;
@@ -626,7 +641,13 @@ function prepare() {
   buildMine();
   device.queue.writeBuffer(other, 0, cells);
   upload();
-  status.textContent = "Закрой шахту камнем и нажми «Старт»";
+  const hints = [
+    "",
+    "Нарисуй перемычку через шахту",
+    "Отведи поток и закрой второй канал",
+    "Пусти воду навстречу лаве"
+  ];
+  status.textContent = hints[level];
 }
 
 // Своя кисть испытания. Рисуем только до старта.
@@ -660,7 +681,10 @@ canvas.addEventListener("pointermove", build, true);
 function place(x, y) {
   if (x < 0 || x >= W || y < 25 || y >= 55) return;
   const index = y * W + x;
-  if (cells[index] === 0) cells[index] = 1;
+  if (stones === 0 || cells[index] !== 0) return;
+  cells[index] = 1;
+  stones--;
+  showStock();
 }
 
 function clock() {
