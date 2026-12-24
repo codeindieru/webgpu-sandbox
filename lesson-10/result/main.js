@@ -467,3 +467,56 @@ const labGate = tool("Открыть", openLabGate);
 setInterval(() => {
   if (running) step();
 }, 40);
+
+// Испытание. Каждый шаг занимает 40 мс игрового времени.
+const STEP_MS = 40;
+const LIMIT = 20_000 / STEP_MS;
+let playing = false;
+let finished = false;
+let generation = 0;
+
+const detector = device.createComputePipeline({
+  layout: "auto",
+  compute: {
+    entryPoint: "check",
+    module: device.createShaderModule({ code: `
+      @group(0) @binding(0)
+      var<storage, read> field: array<u32>;
+      @group(0) @binding(1)
+      var<storage, read_write> hit: u32;
+
+      @compute @workgroup_size(1)
+      fn check() {
+        hit = 0u;
+        for (var y = 60u; y <= 76u; y++) {
+          for (var x = 74u; x <= 85u; x++) {
+            if (field[y * ${W}u + x] == 4u) {
+              hit = 1u;
+              return;
+            }
+          }
+        }
+      }
+    ` })
+  }
+});
+
+const flag = makeBuffer(4);
+async function touched() {
+  const commands = device.createCommandEncoder();
+  const pass = commands.beginComputePass();
+  pass.setPipeline(detector);
+  pass.setBindGroup(0, device.createBindGroup({
+    layout: detector.getBindGroupLayout(0),
+    entries: [
+      { binding: 0, resource: { buffer: grid } },
+      { binding: 1, resource: { buffer: flag } }
+    ]
+  }));
+  pass.dispatchWorkgroups(1);
+  pass.end();
+  device.queue.submit([commands.finish()]);
+  const result = await readGrid(flag);
+  return result[0] === 1;
+}
+
