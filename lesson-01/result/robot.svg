@@ -1,5 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" shape-rendering="crispEdges">
-<defs><g id="ledge"><path fill="#191737" d="M0 0h46v10H30v20H18v30H9v40h13v-9h9v23h14v11h26v11h25v12h17v32H0Z"/><path fill="#30285e" d="M0 110h12v17h14v6h35v16h26v31H0zM3 16h13v14h-6v15H3z"/><path fill="#55ebe0" d="M19 93h7l4 15h-9zm19 20 7-14h7l-6 15zM12 60h2v3h-2zm51-16h2v2h-2z"/><path fill="#17162f" d="M50 0h5v25h-5zM48 24h9v4h-9zM83 0h2v10h-2z"/><path fill="#ffda75" d="M50 28h5v3h-5zM81 10h6v4h-6z"/></g></defs>
-<use href="#ledge"/><use href="#ledge" transform="translate(320 0) scale(-1 1)"/>
-<path fill="#15152a" d="M95 121h130v7h-12v8h-8v44h-90v-44h-8v-8H95z"/><path fill="#796396" d="M95 121h130v3H95z"/><path fill="#00c8cd" d="M115 128h90v2h-90z"/>
-<g fill="#12152e"><path d="M158 51h4v11h-4zM138 60h44v4h5v5h5v18h-6v6h-8v5h6v12h-7v11h-13v-8h-8v8h-13v-11h-7V98h6v-5h-8v-6h-6V69h5v-5h5z"/><path fill="#a2b1d6" d="M135 67h50v22h-50zm11 28h28v14h-28zm-1 19h8v4h-8zm22 0h8v4h-8z"/><path fill="#fffdf3" d="M139 63h42v3h3v18h-48V66h3zm10 32h22v10h-22z"/><path d="M141 69h38v3h3v11h-3v3h-38v-3h-3V72h3z"/><path fill="#51fff7" d="M147 73h6v8h-6zm20 0h6v8h-6z"/><path fill="#ffb135" d="M156 48h8v7h-8zM130 72h4v12h-4zm56 0h4v12h-4zm-47 27h5v8h-5zm37 0h5v8h-5zm-20-1h8v5h-8z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+<defs>
+ <linearGradient id="shell" x2="0.35" y2="1"><stop stop-color="#fff5da"/><stop offset=".65" stop-color="#e6e7d2"/><stop offset="1" stop-color="#96b9bb"/></linearGradient>
+ <linearGradient id="haze" x2="0" y2="1"><stop stop-color="#152a3a" stop-opacity=".47"/><stop offset=".55" stop-color="#bfd0bb" stop-opacity=".025"/><stop offset="1" stop-color="#253849" stop-opacity=".33"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff4cc" stop-opacity=".95"/><stop offset=".24" stop-color="#ffce88" stop-opacity=".23"/><stop offset="1" stop-color="#e6c690" stop-opacity="0"/></radialGradient>
+ <g id="lamp">
+  <circle r="65" fill="url(#sun)"/><path d="M-8-4l4-7h8l4 7z" fill="#223442"/><rect x="-4" y="-4" width="8" height="10" rx="2" fill="#ffe1a0"/><path d="M-6 7H6" stroke="#2b4149" stroke-width="3"/>
+ </g>
+ <g id="crystals" stroke="#344a5c" stroke-width="1">
+ <path fill="#558b8d" d="M0 0l-11-34 2-10 8 8 5 31 9-56 7-9 4 16L11 1z"/><path fill="#88c4b8" d="M2-3l11-58 7-9-13 65zM-1-2l-10-32 2-10 9 40z"/><path fill="#70aaa5" d="M11 1l14-28 9-5-4 15-13 18z"/>
+ </g>
+</defs>
+<style>
+ #ledge-rock {transform:translate(480px, 389px) scale(1.72, 1.95)}
+ #scout-place {transform:translate(480px, 389px) scale(2.15)}
+ #field:target #scout-place {transform:translate(480px, 462px) scale(1.13)}
+ #field:target #ledge-rock {transform:translate(480px, 462px)}
+ #field:target .veil {opacity:.33}
+</style>
+<g id="field">
+<g class="veil">
+<path fill="url(#haze)" d="M0 0h960v540H0z"/>
+<g fill="#283f51" opacity=".25">
+ <path d="M0 0h284l-46 17-11 38-30-23-32 25-43 97-67 13-38 94-17 2zm960 0H734l51 26 39 61 4-18 25 15 13 92 44 14 50 131z"/>
+ <path d="M0 540V246l46 104 73 43 12 39 90-18 71 38 60-7 84 95zm960 0V305l-55 8-54 76-61 7-58 53-61-19-76 30-42 80z"/>
+</g>
+<g stroke="#223b4a" stroke-width="3" fill="none">
+ <path d="M32 9q155 122 313-9M603 0q211 175 345-5M55 0q120 83 200-9"/>
+ <path d="M194 62v93m585-71v55"/>
+</g>
+<use href="#lamp" x="194" y="156"/><use href="#lamp" x="779" y="141"/>
+<g fill="#1d3344"><path d="M0 0h164l-10 21-48 18-21 62-27 21-9 93-20 42L0 276zm960 0H842l16 36 42 21 5 82 32 48 23 14z"/>
+<path d="M0 219l57 118 37-3 32 76 48 0 39 45 97 20 34 65H0zm960 1-33 86-47 21-56 99-101 18-73 96h310z"/></g>
+<g fill="#354d5d"><path d="M0 300l89 87 28 44-69-22zm960 36-77 64-106 49 121-8zM27 60l55 7-23 20-21 87zm910 2-37-4 7 59 34 47z"/></g>
+<use href="#crystals" transform="translate(129 443) rotate(-23)"/><use href="#crystals" transform="translate(191 473) scale(.5)"/><use href="#crystals" transform="translate(871 432) scale(-1 1) rotate(-15)"/>
+<g fill="#fadba0" opacity=".62"><circle cx="300" cy="254" r="1.7"/><circle cx="329" cy="412" r="2"/><circle cx="160" cy="299" r="1"/><circle cx="617" cy="357" r="1.8"/><circle cx="690" cy="192" r="1.5"/><circle cx="557" cy="238" r="1"/></g>
+</g><g id="ledge-rock"><g transform="translate(-480 -462)"><path d="M408 462h144v78H408z" fill="#203647"/><path d="M418 481h124v59H418z" fill="#2f4757"/>
+<path d="M408 462h144v9H408z" fill="#708488"/><path d="M412 464h136" stroke="#b6cebd" stroke-width="2"/>
+<path d="M425 475h23m64 0h23" stroke="#e6a862" stroke-width="3"/>
+</g></g><g id="scout-place"><g id="scout" stroke="#1b2c39" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+ <ellipse cx="0" cy="-1" rx="33" ry="3" fill="#112735" opacity=".42" stroke="none"/>
+ <path d="M7-68Q16-75 15-83" fill="none"/>
+ <circle cx="15" cy="-83" r="5.5" fill="#e99f58"/><circle cx="14" cy="-84" r="2.3" stroke="none" fill="#fff3c6"/>
+ <path d="M-16-16v10h12v-10M16-16v10H4v-10" fill="#4a6374"/>
+ <path d="M-20 0v-4q0-5 6-5h7q4 0 4 5v4zm40 0v-4q0-5-6-5H7q-4 0-4 5v4z" fill="#c1d9d4"/>
+ <path d="M-17-33Q-29-30-26-16l7 1 4-14M17-33Q29-30 26-16l-7 1-4-14" fill="#7f9ba3"/>
+ <path d="M-28-19q-4 1-2 7t9 1l.5-6zM28-19q4 1 2 7t-9 1l-.5-6z" fill="#dca056"/>
+ <rect x="-18" y="-36" width="36" height="25" rx="9" fill="url(#shell)"/>
+ <rect x="-10" y="-26" width="20" height="9.5" rx="4" fill="#304552" stroke-width="1.5"/>
+ <path d="M-5-22v2m5-2v2m5-2v2" stroke="#88dbbd" stroke-width="2.7"/>
+ <g transform="rotate(-5 0 -49)">
+  <rect x="-34" y="-58" width="68" height="20" rx="6" fill="#cc884e"/>
+  <rect x="-29" y="-71" width="58" height="42" rx="16" fill="url(#shell)" />
+  <path d="M-25-57q2-9 12-10H7" fill="none" stroke="#fff9dc" stroke-width="2"/>
+  <rect x="-24.5" y="-63" width="49" height="28.5" rx="11.5" fill="#1c3240"/>
+  <path d="M-21-51q1-9 9-9h22l-7 6z" fill="#446173" stroke="none"/>
+  <g stroke="none" fill="#a5efda"><rect x="-14" y="-54" width="6.8" height="12.3" rx="3.4"/><rect x="7" y="-54" width="6.8" height="12.3" rx="3.4"/></g>
+  <path d="M-3.5-45q3.5 4 7 0" fill="none" stroke="#94decf" stroke-width="1.8"/>
+  <path d="M-18-40h3m30 0h3" stroke="#e9a77a" stroke-width="1.7"/>
+ </g>
+</g></g>
+</g></svg>
