@@ -32,8 +32,8 @@ function paint(color) {
   device.queue.submit([encoder.finish()]);
 }
 
-const blue = [0.015, 0.18, 0.85, 1];
-const orange = [1, 0.16, 0.015, 1];
+const blue = [0.16, 0.32, 0.46, 1];
+const orange = [0.68, 0.39, 0.22, 1];
 
 let alarm = false;
 paint(blue);
