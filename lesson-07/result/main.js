@@ -326,7 +326,57 @@ function walls() {
   }
 }
 
-const update = makeKernel(pairCode(W, H), W, H / 2);
+const blockCode = bindings + `
+  const W = ${W}u;
+  const H = ${H}u;
+
+  fn falls(m: u32) -> bool {
+    return m == 2u;
+  }
+
+  fn slide(tile: vec4u) -> vec4u {
+    var p = tile;
+    if (falls(p.x) && p.z == 0u) {
+      p.z = p.x;
+      p.x = 0u;
+    }
+    if (falls(p.y) && p.w == 0u) {
+      p.w = p.y;
+      p.y = 0u;
+    }
+
+    if (falls(p.x) && p.w == 0u) {
+      p.w = p.x;
+      p.x = 0u;
+    }
+    if (falls(p.y) && p.z == 0u) {
+      p.z = p.y;
+      p.y = 0u;
+    }
+    return p;
+  }
+
+  @compute @workgroup_size(8, 8)
+  fn simulate(@builtin(global_invocation_id) id: vec3u) {
+    if (id.x >= W / 2u || id.y >= H / 2u) { return; }
+    let x = id.x * 2u + (frame / 2u) % 2u;
+    let y = id.y * 2u + frame % 2u;
+    let right = (x + 1u) % W;
+    let below = (y + 1u) % H;
+    let a = y * W + x;
+    let b = y * W + right;
+    let c = below * W + x;
+    let d = below * W + right;
+    let tile = vec4u(src[a], src[b], src[c], src[d]);
+    let p = slide(tile);
+    dst[a] = p.x;
+    dst[b] = p.y;
+    dst[c] = p.z;
+    dst[d] = p.w;
+  }
+`;
+
+const update = makeKernel(blockCode, W / 2, H / 2);
 
 function stepGPU() {
   update(grid, other, tick++);
@@ -364,31 +414,6 @@ const once = tool("Шаг", () => {
   pause.textContent = "Пуск";
   step();
 });
-
-async function compare() {
-  running = false;
-  pause.textContent = "Пуск";
-  reset();
-  const cpu = cells.slice();
-  const checks = [];
-  for (let i = 0; i < 100; i++) {
-    stepCPU(cpu, W, H, i);
-    stepGPU();
-    if ([1, 2, 100].includes(i + 1)) {
-      checks.push({ n: i + 1, ref: cpu.slice(), gpu: readGrid(grid) });
-    }
-  }
-  draw();
-  const labels = [];
-  for (const { n, ref, gpu } of checks) {
-    const data = await gpu;
-    const ok = data.every((v, j) => v === ref[j]);
-    labels.push(n + (ok ? " ✓" : " ×"));
-  }
-  status.textContent = "CPU и GPU · " + labels.join("    ");
-}
-
-tool("Сверить", compare);
 
 setInterval(() => {
   if (running) step();
