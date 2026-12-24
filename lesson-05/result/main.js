@@ -139,7 +139,10 @@ function upload() {
   draw();
 }
 
+let tick = 0;
+let running = true;
 function reset() {
+  tick = 0;
   cells.fill(0);
   seed();
   upload();
@@ -225,3 +228,23 @@ canvas.onpointermove = event => {
 canvas.onlostpointercapture = () => { previous = null; };
 
 const restart = tool("Сброс", reset);
+
+function stepCPU(data, width, height, tick) {
+  const phase = tick % 2;
+  for (let y = phase; y + 1 < height; y += 2) {
+    for (let x = 0; x < width; x++) {
+      const a = y * width + x;
+      const b = a + width;
+      if (data[a] === 2 && data[b] === 0) {
+        data[a] = 0;
+        data[b] = 2;
+      }
+    }
+  }
+}
+
+function step() {
+  stepCPU(cells, W, H, tick++);
+  upload();
+}
+
