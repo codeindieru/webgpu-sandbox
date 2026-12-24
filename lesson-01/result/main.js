@@ -8,3 +8,6 @@ function stop(message) {
 }
 
 if (!navigator.gpu) stop("WebGPU недоступен");
+
+const adapter = await navigator.gpu.requestAdapter();
+if (!adapter) stop("Адаптер не найден");
