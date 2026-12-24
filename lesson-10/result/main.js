@@ -520,3 +520,25 @@ async function touched() {
   return result[0] === 1;
 }
 
+// Пока строим, исходная карта хранится в cells.
+function box(x, y, w, h, kind = 1) {
+  for (let j = y; j < y + h; j++) {
+    const start = j * W + x;
+    cells.fill(kind, start, start + w);
+  }
+}
+
+function buildMine() {
+  cells.fill(0);
+  walls();
+  box(68, 77, 24, 13);
+  box(73, 12, 3, 43);
+  box(84, 12, 3, 43);
+  box(76, 14, 8, 11, 4);
+  // Два выступа по краям шахты.
+  for (let i = 0; i < 5; i++) {
+    box(27 + 6 * i, 28 + 6 * i, 20, 3);
+    box(113 - 6 * i, 28 + 6 * i, 20, 3);
+  }
+}
+
