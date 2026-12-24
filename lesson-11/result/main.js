@@ -528,18 +528,61 @@ function box(x, y, w, h, kind = 1) {
   }
 }
 
+const budgets = [0, 8, 3, 0];
+let level = 1;
+let stones = 0;
+
 function buildMine() {
   cells.fill(0);
   walls();
   box(68, 77, 24, 13);
-  box(73, 12, 3, 43);
-  box(84, 12, 3, 43);
-  box(76, 14, 8, 11, 4);
-  // Два выступа по краям шахты.
-  for (let i = 0; i < 5; i++) {
-    box(27 + 6 * i, 28 + 6 * i, 20, 3);
-    box(113 - 6 * i, 28 + 6 * i, 20, 3);
+  if (level === 1) {
+    box(73, 12, 3, 43);
+    box(84, 12, 3, 43);
+    box(76, 14, 8, 11, 4);
+    for (let i = 0; i < 5; i++) {
+      box(27 + 6 * i, 28 + 6 * i, 20, 3);
+      box(113 - 6 * i, 28 + 6 * i, 20, 3);
+    }
+    return;
   }
+  // Два следующих зала шире на четыре клетки.
+  box(71, 12, 3, 43);
+  box(86, 12, 3, 43);
+  box(74, 14, 12, 11, 4);
+  if (level === 2) {
+    box(81, 12, 2, 43);
+    box(43, 42, 28, 3);
+    box(43, 26, 3, 16);
+    box(89, 42, 28, 3);
+    box(114, 26, 3, 16);
+    box(90, 37, 24, 5, 2);
+  } else {
+    // Сужаем горловину до четырёх клеток.
+    box(74, 12, 4, 43);
+    box(82, 12, 4, 43);
+    for (const x of [46, 89]) {
+      box(x, 29, 25, 23, 3);
+      box(x, 52, 25, 3);
+    }
+    box(43, 26, 3, 29);
+    box(114, 26, 3, 29);
+  }
+}
+
+function openGate() {
+  if (playing || finished || gate.disabled) return;
+  if (level === 2) {
+    box(71, 25, 3, 9, 0);
+    box(74, 34, 7, 2);
+  } else if (level === 3) {
+    box(71, 30, 7, 22, 0);
+    box(82, 30, 7, 22, 0);
+  }
+  gate.disabled = true;
+  status.textContent = level === 2
+    ? "Перекрой правый канал" : "Запусти воду и лаву";
+  upload();
 }
 
 const labControls = [...tools.children];
