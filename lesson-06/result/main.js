@@ -353,6 +353,31 @@ const once = tool("Шаг", () => {
   step();
 });
 
+async function compare() {
+  running = false;
+  pause.textContent = "Пуск";
+  reset();
+  const cpu = cells.slice();
+  const checks = [];
+  for (let i = 0; i < 100; i++) {
+    stepCPU(cpu, W, H, i);
+    stepGPU();
+    if ([1, 2, 100].includes(i + 1)) {
+      checks.push({ n: i + 1, ref: cpu.slice(), gpu: readGrid(grid) });
+    }
+  }
+  draw();
+  const labels = [];
+  for (const { n, ref, gpu } of checks) {
+    const data = await gpu;
+    const ok = data.every((v, j) => v === ref[j]);
+    labels.push(n + (ok ? " ✓" : " ×"));
+  }
+  status.textContent = "CPU и GPU · " + labels.join("    ");
+}
+
+tool("Сверить", compare);
+
 setInterval(() => {
   if (running) step();
 }, 40);
