@@ -38,11 +38,16 @@ function seed() {
   }
 }
 
-const grid = device.createBuffer({
-  size: cells.byteLength,
-  usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST
-    | GPUBufferUsage.COPY_SRC
-});
+function makeBuffer(byteLength) {
+  return device.createBuffer({
+    size: byteLength,
+    usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST
+      | GPUBufferUsage.COPY_SRC
+  });
+}
+
+let grid = makeBuffer(cells.byteLength);
+let other = makeBuffer(cells.byteLength);
 
 const shader = device.createShaderModule({
   code: `
