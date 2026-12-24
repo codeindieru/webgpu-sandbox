@@ -718,5 +718,63 @@ async function frame(now) {
   requestAnimationFrame(frame);
 }
 
+function median(values) {
+  values.sort((a, b) => a - b);
+  return values[Math.floor(values.length / 2)];
+}
+
+async function race(size) {
+  const count = 32;
+  const initial = new Uint32Array(size * size);
+  for (let i = 0; i < initial.length; i++) {
+    if (i % 7 === 0) initial[i] = 2;
+    if (i % 101 === 0) initial[i] = 1;
+  }
+  const a = makeBuffer(initial.byteLength);
+  const b = makeBuffer(initial.byteLength);
+  const advance = makeKernel(pairCode(size, size), size, size / 2);
+
+  const cpu = [];
+  const gpu = [];
+  try {
+    // Копирование и загрузка исходных данных до запуска часов.
+    for (let run = 0; run <= 5; run++) {
+      const field = initial.slice();
+      device.queue.writeBuffer(a, 0, initial);
+      await device.queue.onSubmittedWorkDone();
+
+      const t0 = performance.now();
+      for (let i = 0; i < count; i++) {
+        stepCPU(field, size, size, i);
+      }
+      const cpuMs = performance.now() - t0;
+
+      let input = a, output = b;
+      const t1 = performance.now();
+      for (let i = 0; i < count; i++) {
+        advance(input, output, i);
+        [input, output] = [output, input];
+      }
+      await device.queue.onSubmittedWorkDone();
+      const gpuMs = performance.now() - t1;
+
+      // Нулевой прогон — прогрев с проверкой, без записи в выборку.
+      if (run === 0) {
+        const result = await readGrid(input);
+        if (!result.every((v, i) => v === field[i])) {
+          throw new Error("Поля не совпали");
+        }
+      } else {
+        cpu.push(cpuMs);
+        gpu.push(gpuMs);
+      }
+    }
+    return [median(cpu), median(gpu)];
+  } finally {
+    a.destroy();
+    b.destroy();
+  }
+}
+
 prepare();
 requestAnimationFrame(frame);
