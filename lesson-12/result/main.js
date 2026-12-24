@@ -592,6 +592,7 @@ modePicker.add(new Option("Песочница", "0"));
 for (let n = 1; n <= 3; n++) {
   modePicker.add(new Option("Уровень " + n, n));
 }
+modePicker.add(new Option("CPU и GPU", "4"));
 modePicker.value = "1";
 tools.prepend(modePicker);
 const startRound = tool("Старт", () => {
@@ -618,14 +619,16 @@ function prepare() {
   playing = false;
   finished = false;
   level = Number(modePicker.value);
+  const bench = level === 4;
+  small.hidden = large.hidden = !bench;
   const lab = level === 0;
-  stones = budgets[level];
-  gate.hidden = level < 2;
+  stones = budgets[level] ?? 0;
+  gate.hidden = level < 2 || bench;
   gate.disabled = false;
   stock.hidden = stones === 0;
   showStock();
   for (const item of labControls) item.hidden = !lab;
-  startRound.hidden = retry.hidden = lab;
+  startRound.hidden = retry.hidden = lab || bench;
   startRound.disabled = false;
   button.hidden = !lab;
   alarm = false;
@@ -638,6 +641,14 @@ function prepare() {
   }
   running = false;
   tick = 0;
+  if (bench) {
+    cells.fill(0);
+    seed();
+    walls();
+    upload();
+    status.textContent = "Выбери размер для сравнения";
+    return;
+  }
   buildMine();
   device.queue.writeBuffer(other, 0, cells);
   upload();
@@ -655,6 +666,7 @@ let lastPoint;
 function build(event) {
   if (modePicker.value === "0") return;
   event.stopImmediatePropagation();
+  if (level === 4) return;
   if (playing || finished || !(event.buttons & 1)) return;
   if (!event.isPrimary) return;
   if (event.type === "pointermove"
@@ -718,6 +730,10 @@ async function frame(now) {
   requestAnimationFrame(frame);
 }
 
+// Измеряем вертикальное падение из уроков 5 и 6.
+const small = tool("100 × 100", () => compareSize(100));
+const large = tool("1000 × 1000", () => compareSize(1000));
+
 function median(values) {
   values.sort((a, b) => a - b);
   return values[Math.floor(values.length / 2)];
@@ -773,6 +789,21 @@ async function race(size) {
   } finally {
     a.destroy();
     b.destroy();
+  }
+}
+
+async function compareSize(size) {
+  modePicker.disabled = small.disabled = large.disabled = true;
+  status.textContent = "Сверяем поля и измеряем время…";
+  try {
+    const [cpu, gpu] = await race(size);
+    const ms = x => (x < 0.1 ? "<0,1" : x.toFixed(1)) + " мс";
+    status.textContent = size + "² · CPU " + ms(cpu)
+      + " · GPU " + ms(gpu);
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    modePicker.disabled = small.disabled = large.disabled = false;
   }
 }
 
