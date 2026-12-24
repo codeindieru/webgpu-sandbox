@@ -342,6 +342,20 @@ const blockCode = bindings + `
     return m == 2u || flows(m);
   }
 
+  fn react(a: u32, b: u32) -> vec2u {
+    if (a == 4u && b == 3u) { return vec2u(1u, 0u); }
+    if (a == 3u && b == 4u) { return vec2u(0u, 1u); }
+    return vec2u(a, b);
+  }
+
+  fn cool(tile: vec4u) -> vec4u {
+    let left = react(tile.x, tile.z);
+    let right = react(tile.y, tile.w);
+    let top = react(left.x, right.x);
+    let bottom = react(left.y, right.y);
+    return vec4u(top, bottom);
+  }
+
   fn slide(tile: vec4u) -> vec4u {
     var p = tile;
     if (falls(p.x) && p.z == 0u) {
@@ -383,7 +397,7 @@ const blockCode = bindings + `
     let c = below * W + x;
     let d = below * W + right;
     let tile = vec4u(src[a], src[b], src[c], src[d]);
-    let p = slide(tile);
+    let p = slide(cool(tile));
     dst[a] = p.x;
     dst[b] = p.y;
     dst[c] = p.z;
