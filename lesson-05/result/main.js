@@ -248,3 +248,14 @@ function step() {
   upload();
 }
 
+const pause = tool("Пауза", () => {
+  running = !running;
+  pause.textContent = running ? "Пауза" : "Пуск";
+});
+
+const once = tool("Шаг", () => {
+  running = false;
+  pause.textContent = "Пуск";
+  step();
+});
+
