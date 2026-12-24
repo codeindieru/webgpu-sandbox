@@ -55,9 +55,25 @@ const shader = device.createShaderModule({
       return vec4f(points[i], 0, 1);
     }
 
+    @group(0) @binding(0)
+    var<storage, read> cells: array<u32>;
+
     @fragment
     fn shade(@builtin(position) pixel: vec4f)
         -> @location(0) vec4f {
+      let x = u32(pixel.x) / 6u;
+      let y = u32(pixel.y) / 6u;
+      let kind = cells[y * 160u + x];
+
+      let grain = (x * 17u + y * 31u + x * y) % 13u;
+      let light = 0.94 + f32(grain) * 0.01;
+      if (kind == 1u) {
+        return vec4f(vec3f(0.51, 0.58, 0.52) * light, 1);
+      }
+      if (kind == 2u) {
+        return vec4f(vec3f(0.91, 0.71, 0.41) * light, 1);
+      }
+
       let depth = pixel.y / 540.0;
       let top = vec3f(0.06, 0.10, 0.18);
       let bottom = vec3f(0.35, 0.50, 0.55);
@@ -84,6 +100,14 @@ const pipeline = device.createRenderPipeline({
   }
 });
 
+function makeGroup(buffer) {
+  return device.createBindGroup({
+    layout: pipeline.getBindGroupLayout(0),
+    entries: [{ binding: 0, resource: { buffer } }]
+  });
+}
+let group = makeGroup(grid);
+
 function paint(color) {
   const encoder = device.createCommandEncoder();
   const view = context.getCurrentTexture().createView();
@@ -96,6 +120,7 @@ function paint(color) {
     }]
   });
   pass.setPipeline(pipeline);
+  pass.setBindGroup(0, group);
   pass.draw(3);
   pass.end();
   device.queue.submit([encoder.finish()]);
@@ -105,12 +130,27 @@ const blue = [0.16, 0.32, 0.46, 1];
 const orange = [0.68, 0.39, 0.22, 1];
 
 let alarm = false;
-paint(blue);
+function draw() {
+  paint(alarm ? orange : blue);
+}
+
+function upload() {
+  device.queue.writeBuffer(grid, 0, cells);
+  draw();
+}
+
+function reset() {
+  cells.fill(0);
+  seed();
+  upload();
+}
+
+reset();
 status.textContent = "Всё спокойно";
 button.disabled = false;
 
 button.onclick = () => {
   alarm = !alarm;
-  paint(alarm ? orange : blue);
+  draw();
   status.textContent = alarm ? "Тревога!" : "Всё спокойно";
 };
