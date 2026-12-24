@@ -34,3 +34,8 @@ function paint(color) {
 
 const blue = [0.015, 0.18, 0.85, 1];
 const orange = [1, 0.16, 0.015, 1];
+
+let alarm = false;
+paint(blue);
+status.textContent = "Всё спокойно";
+button.disabled = false;
