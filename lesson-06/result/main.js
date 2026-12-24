@@ -193,7 +193,8 @@ function dot(x, y) {
   for (let j = y - 1; j <= y + 1; j++) {
     for (let i = x - 1; i <= x + 1; i++) {
       if (i < 0 || j < 0 || i >= W || j >= H) continue;
-      cells[j * W + i] = material;
+      const offset = (j * W + i) * 4;
+      device.queue.writeBuffer(grid, offset, new Uint32Array([material]));
     }
   }
 }
@@ -217,7 +218,7 @@ function stroke(event) {
     dot(Math.round(from.x + dx * t), Math.round(from.y + dy * t));
   }
   previous = { x, y };
-  upload();
+  draw();
 }
 
 canvas.style.touchAction = "none";
@@ -248,9 +249,97 @@ function stepCPU(data, width, height, tick) {
   }
 }
 
+const bindings = `
+  @group(0) @binding(0)
+  var<storage, read> src: array<u32>;
+  @group(0) @binding(1)
+  var<storage, read_write> dst: array<u32>;
+  @group(0) @binding(2)
+  var<uniform> frame: u32;
+`;
+
+const pairCode = (width, height) => bindings + `
+  const W = ${width}u;
+  const H = ${height}u;
+  @compute @workgroup_size(8, 8)
+  fn simulate(@builtin(global_invocation_id) id: vec3u) {
+    let x = id.x;
+    let y = id.y * 2u + frame % 2u;
+    if (x >= W || y >= H) { return; }
+    if (y == 1u) { dst[x] = src[x]; }
+    let a = y * W + x;
+    let b = a + W;
+    if (y + 1u == H) {
+      dst[a] = src[a];
+      return;
+    }
+    let drop = src[a] == 2u && src[b] == 0u;
+    dst[a] = select(src[a], src[b], drop);
+    dst[b] = select(src[b], src[a], drop);
+  }
+`;
+
+function makeKernel(code, width, rows) {
+  const kernel = device.createComputePipeline({
+    layout: "auto",
+    compute: {
+      module: device.createShaderModule({ code }),
+      entryPoint: "simulate"
+    }
+  });
+  const clock = device.createBuffer({
+    size: 4,
+    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+  });
+
+  return (input, output, tick) => {
+    device.queue.writeBuffer(clock, 0, new Uint32Array([tick]));
+    const group = device.createBindGroup({
+      layout: kernel.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: input } },
+        { binding: 1, resource: { buffer: output } },
+        { binding: 2, resource: { buffer: clock } }
+      ]
+    });
+    const encoder = device.createCommandEncoder();
+    const pass = encoder.beginComputePass();
+    pass.setPipeline(kernel);
+    pass.setBindGroup(0, group);
+    pass.dispatchWorkgroups(
+      Math.ceil(width / 8), Math.ceil(rows / 8)
+    );
+    pass.end();
+    device.queue.submit([encoder.finish()]);
+  };
+}
+
+const update = makeKernel(pairCode(W, H), W, H / 2);
+
+function stepGPU() {
+  update(grid, other, tick++);
+  [grid, other] = [other, grid];
+  group = makeGroup(grid);
+}
+
 function step() {
-  stepCPU(cells, W, H, tick++);
-  upload();
+  stepGPU();
+  draw();
+}
+
+async function readGrid(buffer) {
+  const copy = device.createBuffer({
+    size: buffer.size,
+    usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST
+  });
+  const encoder = device.createCommandEncoder();
+  encoder.copyBufferToBuffer(buffer, 0, copy, 0, buffer.size);
+  device.queue.submit([encoder.finish()]);
+  await copy.mapAsync(GPUMapMode.READ);
+  const result = new Uint32Array(copy.getMappedRange()).slice();
+  copy.unmap();
+  copy.destroy();
+  return result;
 }
 
 const pause = tool("Пауза", () => {
