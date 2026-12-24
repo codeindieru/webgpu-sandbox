@@ -17,6 +17,46 @@ const context = canvas.getContext("webgpu");
 const format = navigator.gpu.getPreferredCanvasFormat();
 context.configure({ device, format });
 
+const shader = device.createShaderModule({
+  code: `
+    @vertex
+    fn vertex(@builtin(vertex_index) i: u32)
+        -> @builtin(position) vec4f {
+      let points = array<vec2f, 3>(
+        vec2f(-1, -1), vec2f(3, -1), vec2f(-1, 3)
+      );
+      return vec4f(points[i], 0, 1);
+    }
+
+    @fragment
+    fn shade(@builtin(position) pixel: vec4f)
+        -> @location(0) vec4f {
+      let depth = pixel.y / 540.0;
+      let top = vec3f(0.06, 0.10, 0.18);
+      let bottom = vec3f(0.35, 0.50, 0.55);
+      let tint = mix(top, bottom, depth);
+      return vec4f(tint, 0.64);
+    }
+  `
+});
+
+const blend = {
+  color: {
+    srcFactor: "src-alpha",
+    dstFactor: "one-minus-src-alpha"
+  },
+  alpha: { srcFactor: "one", dstFactor: "one-minus-src-alpha" }
+};
+
+const pipeline = device.createRenderPipeline({
+  layout: "auto",
+  vertex: { module: shader, entryPoint: "vertex" },
+  fragment: {
+    module: shader, entryPoint: "shade",
+    targets: [{ format, blend }]
+  }
+});
+
 function paint(color) {
   const encoder = device.createCommandEncoder();
   const view = context.getCurrentTexture().createView();
