@@ -39,3 +39,9 @@ let alarm = false;
 paint(blue);
 status.textContent = "Всё спокойно";
 button.disabled = false;
+
+button.onclick = () => {
+  alarm = !alarm;
+  paint(alarm ? orange : blue);
+  status.textContent = alarm ? "Тревога!" : "Всё спокойно";
+};
