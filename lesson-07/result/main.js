@@ -150,6 +150,7 @@ function reset() {
   tick = 0;
   cells.fill(0);
   seed();
+  walls();
   upload();
 }
 
@@ -192,7 +193,7 @@ choose(1);
 function dot(x, y) {
   for (let j = y - 1; j <= y + 1; j++) {
     for (let i = x - 1; i <= x + 1; i++) {
-      if (i < 0 || j < 0 || i >= W || j >= H) continue;
+      if (i <= 0 || j <= 0 || i >= W - 1 || j >= H - 1) continue;
       const offset = (j * W + i) * 4;
       device.queue.writeBuffer(grid, offset, new Uint32Array([material]));
     }
@@ -312,6 +313,17 @@ function makeKernel(code, width, rows) {
     pass.end();
     device.queue.submit([encoder.finish()]);
   };
+}
+
+function walls() {
+  for (let x = 0; x < W; x++) {
+    cells[x] = 1;
+    cells[(H - 1) * W + x] = 1;
+  }
+  for (let y = 0; y < H; y++) {
+    cells[y * W] = 1;
+    cells[y * W + W - 1] = 1;
+  }
 }
 
 const update = makeKernel(pairCode(W, H), W, H / 2);
