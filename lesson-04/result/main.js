@@ -154,3 +154,30 @@ button.onclick = () => {
   draw();
   status.textContent = alarm ? "Тревога!" : "Всё спокойно";
 };
+
+const tools = document.createElement("div");
+tools.id = "tools";
+canvas.parentElement.append(tools);
+
+function tool(label, action) {
+  const item = document.createElement("button");
+  item.textContent = label;
+  item.onclick = action;
+  tools.append(item);
+  return item;
+}
+
+let material = 1;
+const names = ["Ластик", "Камень", "Песок"];
+const brushes = names.map((name, id) => {
+  return tool(name, () => choose(id));
+});
+
+function choose(id) {
+  material = id;
+  brushes.forEach((item, i) => {
+    item.setAttribute("aria-pressed", i === id);
+  });
+}
+choose(1);
+
