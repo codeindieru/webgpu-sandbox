@@ -17,6 +17,33 @@ const context = canvas.getContext("webgpu");
 const format = navigator.gpu.getPreferredCanvasFormat();
 context.configure({ device, format });
 
+document.querySelector("img").src = "robot.svg#field";
+const W = 160;
+const H = 90;
+const cells = new Uint32Array(W * H);
+
+function seed() {
+  for (let x = 56; x <= 103; x++) {
+    cells[49 * W + x] = 1;
+    cells[50 * W + x] = 1;
+  }
+  for (let y = 41; y < 49; y++) {
+    cells[y * W + 56] = 1;
+    cells[y * W + 103] = 1;
+  }
+  for (let y = 15; y < 25; y++) {
+    for (let x = 75; x < 85; x++) {
+      cells[y * W + x] = 2;
+    }
+  }
+}
+
+const grid = device.createBuffer({
+  size: cells.byteLength,
+  usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST
+    | GPUBufferUsage.COPY_SRC
+});
+
 const shader = device.createShaderModule({
   code: `
     @vertex
