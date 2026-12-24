@@ -181,3 +181,34 @@ function choose(id) {
 }
 choose(1);
 
+function dot(x, y) {
+  for (let j = y - 1; j <= y + 1; j++) {
+    for (let i = x - 1; i <= x + 1; i++) {
+      if (i < 0 || j < 0 || i >= W || j >= H) continue;
+      cells[j * W + i] = material;
+    }
+  }
+}
+
+let previous = null;
+function stroke(event) {
+  const box = canvas.getBoundingClientRect();
+  const x = Math.floor((event.clientX - box.left) * W / box.width);
+  const y = Math.floor((event.clientY - box.top) * H / box.height);
+  if (x < 0 || y < 0 || x >= W || y >= H) {
+    previous = null;
+    return;
+  }
+
+  const from = previous ?? { x, y };
+  const dx = x - from.x;
+  const dy = y - from.y;
+  const count = Math.max(1, Math.abs(dx), Math.abs(dy));
+  for (let n = 0; n <= count; n++) {
+    const t = n / count;
+    dot(Math.round(from.x + dx * t), Math.round(from.y + dy * t));
+  }
+  previous = { x, y };
+  upload();
+}
+
