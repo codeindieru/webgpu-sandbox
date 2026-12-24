@@ -212,3 +212,16 @@ function stroke(event) {
   upload();
 }
 
+canvas.style.touchAction = "none";
+canvas.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  canvas.setPointerCapture(event.pointerId);
+  previous = null;
+  stroke(event);
+};
+canvas.onpointermove = event => {
+  if (canvas.hasPointerCapture(event.pointerId)) stroke(event);
+};
+canvas.onlostpointercapture = () => { previous = null; };
+
+const restart = tool("Сброс", reset);
