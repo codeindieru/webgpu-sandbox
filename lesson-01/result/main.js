@@ -16,3 +16,18 @@ const device = await adapter.requestDevice();
 const context = canvas.getContext("webgpu");
 const format = navigator.gpu.getPreferredCanvasFormat();
 context.configure({ device, format });
+
+function paint(color) {
+  const encoder = device.createCommandEncoder();
+  const view = context.getCurrentTexture().createView();
+  const pass = encoder.beginRenderPass({
+    colorAttachments: [{
+      view,
+      clearValue: color,
+      loadOp: "clear",
+      storeOp: "store"
+    }]
+  });
+  pass.end();
+  device.queue.submit([encoder.finish()]);
+}
