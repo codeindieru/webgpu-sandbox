@@ -259,3 +259,6 @@ const once = tool("Шаг", () => {
   step();
 });
 
+setInterval(() => {
+  if (running) step();
+}, 40);
