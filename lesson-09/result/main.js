@@ -23,12 +23,19 @@ const H = 90;
 const cells = new Uint32Array(W * H);
 
 function seed() {
-  for (let x = 56; x <= 104; x++) cells[54 * W + x] = 1;
-  for (let y = 32; y < 54; y++) {
-    for (const x of [56, 80, 104]) cells[y * W + x] = 1;
+  for (let y = 14; y <= 56; y++) {
+    cells[y * W + 54] = 1;
+    cells[y * W + 64] = 1;
+    if (y < 23) {
+      for (let x = 55; x < 64; x++) cells[y * W + x] = 4;
+    }
   }
-  for (let y = 36; y < 54; y++) {
-    for (let x = 57; x < 80; x++) cells[y * W + x] = 3;
+  for (let x = 54; x <= 107; x++) cells[57 * W + x] = 1;
+  for (let y = 31; y < 57; y++) {
+    cells[y * W + 107] = 1;
+    if (y > 34) {
+      for (let x = 65; x < 107; x++) cells[y * W + x] = 3;
+    }
   }
 }
 
@@ -448,7 +455,7 @@ function openLabGate() {
   reset();
   const saved = material;
   material = 0;
-  dot(80, 52);
+  dot(64, 49);
   material = saved;
   running = true;
   pause.textContent = "Пауза";
